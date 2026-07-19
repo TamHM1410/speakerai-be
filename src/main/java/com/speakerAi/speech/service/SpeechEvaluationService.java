@@ -3,6 +3,10 @@ package com.speakerAi.speech.service;
 import com.speakerAi.speech.dto.response.AudioEvaluationResponse;
 import com.speakerAi.speech.dto.response.OllamaEvaluationResponse;
 import com.speakerAi.speech.dto.response.WhisperTranscriptResponse;
+import com.speakerAi.speech.dto.response.SpeakingActivityEvaluation;
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import java.math.BigDecimal;
 import com.speakerAi.theory.entity.TheoryTopic;
 import com.speakerAi.theory.repository.TheoryTopicRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,6 +36,26 @@ public class SpeechEvaluationService {
 
     @Value("${ollama.model:gwen}")
     private String model;
+
+    public SpeakingActivityEvaluation evaluateSpeakingActivity(MultipartFile file,String referenceText,List<String> criteria) {
+        WhisperPayload whisper=transcribe(file,"en",referenceText,"json",0.0,null,false,null,true);
+        Map<String,Object> body=Map.of("model",model,"stream",false,"messages",List.of(
+                Map.of("role","system","content","Return strict JSON only with score (0-100), feedbackEnglish, feedbackVietnamese, criteriaScores. Evaluate spoken transcript against the reference and criteria."),
+                Map.of("role","user","content","Reference: "+referenceText+"\nCriteria: "+criteria+"\nTranscript: "+whisper.transcript())));
+        @SuppressWarnings("unchecked") Map<String,Object> response=ollamaRestClient.post().uri("/api/chat").contentType(MediaType.APPLICATION_JSON).body(body).retrieve().body(Map.class);
+        if(response==null) throw new IllegalStateException("Ollama returned an empty response");
+        Object message=response.get("message");Object content=message instanceof Map<?,?> map?map.get("content"):response.get("response");
+        if(content==null) throw new IllegalStateException("Ollama returned no evaluation content");
+        JsonObject parsed=new Gson().fromJson(content.toString(),JsonObject.class);
+        BigDecimal score=parsed.get("score").getAsBigDecimal();
+        if(score.compareTo(BigDecimal.ZERO)<0||score.compareTo(BigDecimal.valueOf(100))>0) throw new IllegalStateException("Invalid speaking score");
+        Map<String,BigDecimal> criterionScores=new java.util.LinkedHashMap<>();
+        if(parsed.has("criteriaScores")) parsed.getAsJsonObject("criteriaScores").entrySet().forEach(e->criterionScores.put(e.getKey(),e.getValue().getAsBigDecimal()));
+        return SpeakingActivityEvaluation.builder().transcript(whisper.transcript()).score(score)
+                .feedbackEnglish(parsed.has("feedbackEnglish")?parsed.get("feedbackEnglish").getAsString():"")
+                .feedbackVietnamese(parsed.has("feedbackVietnamese")?parsed.get("feedbackVietnamese").getAsString():"")
+                .criteriaScores(criterionScores).build();
+    }
 
     public AudioEvaluationResponse evaluateAudio(
             MultipartFile file,

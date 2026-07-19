@@ -22,6 +22,11 @@ import static com.speakerAi.utils.StringUtils.*;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    private static final String[] PUBLIC_PATH_PREFIXES = {
+            "/swagger-ui", "/v3/api-docs", "/swagger-resources", "/webjars",
+            "/auth", "/test", "/api/translate", "/api/speech", "/api/theory"
+    };
+
     private final JwtService jwtService;
     private final CustomUserDetailsService userDetailsService;
     private final UserRepository userRepository;
@@ -32,6 +37,20 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         this.userDetailsService = userDetailsService;
         this.userRepository = userRepository;
         this.authSessionRepository = authSessionRepository;
+    }
+
+    @Override
+    protected boolean shouldNotFilter(HttpServletRequest request) {
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) return true;
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        if ("GET".equalsIgnoreCase(request.getMethod())) {
+            if (path.equals("/api/v1/courses") || path.startsWith("/api/v1/courses/")
+                    || path.equals("/api/v1/roadmaps") || path.startsWith("/api/v1/roadmaps/")) return true;
+            for (String prefix : PUBLIC_PATH_PREFIXES) {
+                if (path.equals(prefix) || path.startsWith(prefix + "/") || path.equals(prefix + ".html")) return true;
+            }
+        }
+        return path.startsWith("/auth/") || path.startsWith("/test/");
     }
 
     @Override

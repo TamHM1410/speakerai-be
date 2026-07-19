@@ -20,10 +20,10 @@ Spring Boot 3.x backend starter for an English learning app.
 docker compose up -d
 ```
 
-2. Run the application:
+2. Run the application with the workspace-local Maven launcher:
 
 ```bash
-mvn spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
 
 3. Health check:
@@ -43,6 +43,12 @@ Expected response:
 - Database schema is managed by Flyway.
 - Hibernate DDL generation is disabled.
 - Authentication is intentionally open for now and ready for JWT expansion.
+
+## Learning platform
+
+- [Backend architecture and development guide](docs/backend-learning-platform.md)
+- [Frontend API integration](docs/frontend-learning-api.md)
+- [Swagger / OpenAPI guide](docs/swagger.md)
 
 ## Audio evaluation example
 
@@ -119,3 +125,6 @@ Response shape:
   }
 }
 ```
+# Learning platform
+
+The modular-monolith learning MVP now includes catalog/content, enrollment, activity submission, aggregate progress, dashboard/streak reporting, roadmaps, and role-protected content creation. See [API documentation](docs/learning-platform-api.md) and [architecture](src/docs/learning-platform-architecture.md).

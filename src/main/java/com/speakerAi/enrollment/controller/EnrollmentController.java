@@ -1,0 +1,5 @@
+package com.speakerAi.enrollment.controller;
+import com.speakerAi.enrollment.dto.EnrollmentResponse;import com.speakerAi.enrollment.service.EnrollmentService;import com.speakerAi.security.CustomUserDetail;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;import io.swagger.v3.oas.annotations.tags.Tag;import org.springframework.security.core.annotation.AuthenticationPrincipal;import org.springframework.web.bind.annotation.*;import java.util.*;
+@RestController @RequestMapping("/api/v1") @Tag(name="Enrollments") @SecurityRequirement(name="bearerAuth")
+public class EnrollmentController {private final EnrollmentService service;public EnrollmentController(EnrollmentService service){this.service=service;}@PostMapping("/courses/{courseId}/enroll") public EnrollmentResponse enroll(@AuthenticationPrincipal CustomUserDetail user,@PathVariable UUID courseId){return service.enroll(user.getUserId(),courseId);}@GetMapping("/enrollments/me") public List<EnrollmentResponse> mine(@AuthenticationPrincipal CustomUserDetail user){return service.mine(user.getUserId());}}

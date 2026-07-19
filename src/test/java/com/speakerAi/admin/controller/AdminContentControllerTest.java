@@ -1,0 +1,3 @@
+package com.speakerAi.admin.controller;
+import com.speakerAi.admin.dto.AdminContentRequest;import com.speakerAi.admin.service.AdminContentService;import org.junit.jupiter.api.Test;import java.util.UUID;import static org.junit.jupiter.api.Assertions.assertEquals;import static org.mockito.Mockito.*;
+class AdminContentControllerTest {@Test void delegatesCourseCreation(){AdminContentService service=mock(AdminContentService.class);AdminContentRequest request=new AdminContentRequest();request.setCode("C");request.setName("Course");UUID id=UUID.randomUUID();when(service.createCourse(request)).thenReturn(id);assertEquals(id,new AdminContentController(service).course(request).get("id"));}}
