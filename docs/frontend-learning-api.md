@@ -1,26 +1,30 @@
-# Sprint 1 Course API
+# Learning catalog and lesson read API
 
-All Sprint 1 endpoints are public read-only APIs.
+Course endpoints remain anonymous/public. The existing security configuration requires a bearer token for domain, category, and direct lesson routes; unauthenticated calls to those routes return HTTP 403.
 
 ```http
+GET /api/v1/domains
+GET /api/v1/categories?domainId={domainId}
 GET /api/v1/courses
 GET /api/v1/courses/{courseId}
 GET /api/v1/courses/{courseId}/content
+GET /api/v1/lessons/{lessonId}
 ```
 
-The list and detail endpoints return course metadata. The content endpoint returns ordered modules, lessons and active activities.
+The list and detail endpoints return course metadata. The content endpoint returns course metadata, ordered modules, available lessons, and active activities. Lists remain unpaginated arrays for compatibility.
 
 Example content shape:
 
 ```json
 {
   "courseId": "30000000-0000-0000-0000-000000000001",
+  "courseCode": "ENGLISH_COMMUNICATION_A1",
   "courseName": "English Communication A1",
   "modules": [
     {
       "id": "...",
-      "code": "GREETINGS",
-      "name": "Greetings",
+      "code": "INTRODUCTIONS",
+      "name": "Introductions",
       "orderIndex": 1,
       "lessons": []
     }
@@ -28,9 +32,11 @@ Example content shape:
 }
 ```
 
-Activity `content` is validated with Gson. Multiple-choice `correctAnswer` is never included in this response. Supported types: `THEORY`, `MULTIPLE_CHOICE`, `SPEAKING`.
+Activity `content` is a typed public contract. Multiple-choice options are `{id,text}` objects. Correct answers, evaluation criteria, evaluator settings, and internal/model prompts are never included. Supported types are `THEORY`, `MULTIPLE_CHOICE`, and `SPEAKING`.
+
+V14 preserves the existing UUIDs but renames the seeded category/course/module/lesson codes. Clients comparing `ENGLISH_COMMUNICATION`, `ENGLISH_A1`, `GREETINGS`, or `INTRODUCE_YOURSELF` must migrate to the new codes documented in `english-to-learning-platform-migration.md`.
 
 OpenAPI:
 
-- `/swagger-ui.html`
+- `/swagger-ui/index.html` (with `/swagger-ui.html` as the configured redirect/alias)
 - `/v3/api-docs`

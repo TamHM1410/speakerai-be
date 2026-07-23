@@ -14,6 +14,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
+import org.springframework.dao.DataIntegrityViolationException;
+import java.util.List;
 import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -38,8 +40,15 @@ class LearningRepositoriesIntegrationTest {
         assertTrue(courses.findByStatusOrderByNameAsc(CourseStatus.PUBLISHED).stream().anyMatch(c->c.getId().equals(course.getId())));
         assertEquals(1,modules.findByCourseIdAndActiveTrueOrderByOrderIndexAsc(course.getId()).size());
         assertEquals(1,lessons.findByModuleIdAndActiveTrueOrderByOrderIndexAsc(module.getId()).size());
+        assertEquals(lesson.getId(),lessons.findByModuleIdInAndActiveTrueOrderByModuleIdAscOrderIndexAsc(List.of(module.getId())).getFirst().getId());
+        assertEquals(lesson.getId(),lessons.findByIdAndActiveTrue(lesson.getId()).orElseThrow().getId());
         assertEquals(1,activities.findByLessonIdAndActiveTrueOrderByOrderIndexAsc(lesson.getId()).size());
+        assertEquals(activity.getId(),activities.findByLessonIdInAndActiveTrueOrderByLessonIdAscOrderIndexAsc(List.of(lesson.getId())).getFirst().getId());
         assertTrue(enrollments.findByUserIdAndCourseId(userId,course.getId()).isEmpty());
         assertTrue(progress.findByUserIdAndActivityId(userId,activity.getId()).isEmpty());
+
+        var duplicateOrder=new CourseModule();duplicateOrder.setCourseId(course.getId());duplicateOrder.setCode("M2");
+        duplicateOrder.setName("Duplicate order");duplicateOrder.setOrderIndex(1);duplicateOrder.setActive(true);
+        assertThrows(DataIntegrityViolationException.class,()->modules.saveAndFlush(duplicateOrder));
     }
 }

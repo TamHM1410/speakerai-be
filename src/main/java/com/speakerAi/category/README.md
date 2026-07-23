@@ -1,11 +1,12 @@
 # Category module
 
-Owns hierarchical categories used to classify Sprint 1 courses.
+Owns hierarchical categories used to classify learning courses.
 
 - Entity: `Category`
 - Repository: `CategoryRepository`
+- Read API: `GET /api/v1/categories?domainId={domainId}`
+- Contract: active categories in the requested domain, ordered by `order_index`
 
-## Current changes
+An unknown domain returns an empty array. A missing or malformed UUID returns HTTP 400. The existing security configuration is unchanged, so the endpoint requires bearer authentication.
 
-- Added the JPA mapping and `(domain_id, code)` business constraint.
-- Sprint 1 has no standalone category API.
+The response uses a manually mapped class DTO and documents nullable parent/description fields. Controller and service tests cover success and query-parameter validation.

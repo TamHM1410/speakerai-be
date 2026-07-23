@@ -1,6 +1,10 @@
 spring:
   application:
     name: english-app
+  config:
+    import:
+      - classpath:translate-config.yml
+      - classpath:application-dev.yml
   datasource:
     url: jdbc:postgresql://localhost:5432/test_db
     username: super_admin
@@ -17,7 +21,10 @@ spring:
     enabled: true
   main:
     lazy-initialization: true
-  mvc:
+  profiles:
+    active:
+      - dev
+  http:
     converters:
       preferred-json-mapper: gson
 
@@ -33,6 +40,10 @@ springdoc:
     tags-sorter: alpha
     display-request-duration: true
 
+logging:
+  file:
+    path: ${APP_LOG_PATH:logs}
+
 jwt:
   access:
     secret: "accessSecretKeyAccessSecretKeyAccessSecretKey123456"
@@ -41,13 +52,4 @@ jwt:
     secret: "refreshSecretKeyRefreshSecretKeyRefreshSecretKey123456"
     expiration: 604800000 # 7 ngày
 
-libretranslate:
-  base-url: http://localhost:5051
 
-whisper:
-  base-url: http://localhost:8000
-  model: Systran/faster-whisper-tiny
-
-ollama:
-  base-url: http://localhost:11434
-  model: qwen2.5:3b

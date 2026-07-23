@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.client.RestClient;
 
 @Configuration
+//@PropertySource(value = "classpath:translate-config.yml", factory = YamlPropertySourceFactory.class)
 public class TranslateConfig {
 
     @Bean

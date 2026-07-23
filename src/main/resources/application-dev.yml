@@ -1,0 +1,39 @@
+spring:
+  application:
+    name: english-app
+  config:
+    import:
+      - classpath:translate-config.yml
+  datasource:
+    url: jdbc:postgresql://localhost:5432/test_db
+    username: super_admin
+    password: super_admin
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+  flyway:
+    enabled: true
+  main:
+    lazy-initialization: true
+
+server:
+  port: 8080
+
+logging:
+  file:
+    path: ${APP_LOG_PATH:logs}
+
+jwt:
+  access:
+    secret: "accessSecretKeyAccessSecretKeyAccessSecretKey123456"
+    expiration: 900000000 # 15 phút
+  refresh:
+    secret: "refreshSecretKeyRefreshSecretKeyRefreshSecretKey123456"
+    expiration: 604800000 # 7 ngày
+
+

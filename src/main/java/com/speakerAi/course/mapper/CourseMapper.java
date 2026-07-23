@@ -1,7 +1,8 @@
 package com.speakerAi.course.mapper;
 
+import com.speakerAi.activity.dto.ActivitySummaryResponse;
 import com.speakerAi.activity.entity.LessonActivity;
-import com.speakerAi.activity.validation.ActivityContentValidator;
+import com.speakerAi.activity.mapper.ActivityMapper;
 import com.speakerAi.course.dto.*;
 import com.speakerAi.course.dto.CourseContentResponse.*;
 import com.speakerAi.course.entity.*;
@@ -11,25 +12,29 @@ import java.util.List;
 
 @Component
 public class CourseMapper {
-    private final ActivityContentValidator validator;
-    public CourseMapper(ActivityContentValidator validator){this.validator=validator;}
+    private final ActivityMapper activityMapper;
+    public CourseMapper(ActivityMapper activityMapper){this.activityMapper=activityMapper;}
 
     public CourseSummaryResponse toSummary(Course source){return CourseSummaryResponse.builder()
-            .id(source.getId()).code(source.getCode()).name(source.getName()).description(source.getDescription())
-            .level(source.getLevel()).languageCode(source.getLanguageCode()).estimatedMinutes(source.getEstimatedMinutes()).build();}
+            .id(source.getId()).categoryId(source.getCategoryId()).code(source.getCode()).name(source.getName())
+            .description(source.getDescription()).level(source.getLevel()).languageCode(source.getLanguageCode())
+            .thumbnailUrl(source.getThumbnailUrl()).estimatedMinutes(source.getEstimatedMinutes()).status(source.getStatus())
+            .publishedAt(source.getPublishedAt() == null ? null : source.getPublishedAt().toString()).build();}
 
     public CourseContentResponse toContent(Course source,List<ModuleContent> modules){return CourseContentResponse.builder()
-            .courseId(source.getId()).courseName(source.getName()).modules(modules).build();}
+            .courseId(source.getId()).courseCode(source.getCode()).courseName(source.getName()).description(source.getDescription())
+            .level(source.getLevel()).languageCode(source.getLanguageCode()).thumbnailUrl(source.getThumbnailUrl())
+            .estimatedMinutes(source.getEstimatedMinutes())
+            .publishedAt(source.getPublishedAt() == null ? null : source.getPublishedAt().toString()).modules(modules).build();}
 
     public ModuleContent toModule(CourseModule source,List<LessonContent> lessons){return ModuleContent.builder()
-            .id(source.getId()).code(source.getCode()).name(source.getName()).orderIndex(source.getOrderIndex()).lessons(lessons).build();}
+            .id(source.getId()).code(source.getCode()).name(source.getName()).description(source.getDescription())
+            .orderIndex(source.getOrderIndex()).estimatedMinutes(source.getEstimatedMinutes()).lessons(lessons).build();}
 
-    public LessonContent toLesson(Lesson source,List<ActivityContent> activities){return LessonContent.builder()
-            .id(source.getId()).code(source.getCode()).name(source.getName()).lessonType(source.getLessonType())
-            .orderIndex(source.getOrderIndex()).passingScore(source.getPassingScore()).activities(activities).build();}
+    public LessonContent toLesson(Lesson source,List<ActivitySummaryResponse> activities){return LessonContent.builder()
+            .id(source.getId()).code(source.getCode()).name(source.getName()).description(source.getDescription())
+            .lessonType(source.getLessonType()).orderIndex(source.getOrderIndex()).passingScore(source.getPassingScore())
+            .estimatedMinutes(source.getEstimatedMinutes()).available(true).activities(activities).build();}
 
-    public ActivityContent toActivity(LessonActivity source){return ActivityContent.builder()
-            .id(source.getId()).type(source.getActivityType()).title(source.getTitle()).instruction(source.getInstruction())
-            .content(validator.publicContent(source.getActivityType(),source.getContent())).orderIndex(source.getOrderIndex())
-            .required(source.isRequired()).passingScore(source.getPassingScore()).estimatedSeconds(source.getEstimatedSeconds()).build();}
+    public ActivitySummaryResponse toActivity(LessonActivity source){return activityMapper.toSummary(source);}
 }

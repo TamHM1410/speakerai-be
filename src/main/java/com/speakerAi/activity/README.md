@@ -4,11 +4,15 @@ Owns lesson activities, public content filtering and submissions.
 
 - Entity: `LessonActivity`
 - Repositories: `LessonActivityRepository`, `UserActivityProgressRepository`
-- Test: `ActivityContentValidatorTest`
+- Public DTOs: typed theory, multiple-choice, and speaking content
+- Tests: content validation, public safety, course/lesson response shape
 
-## Current changes
+Internal JSONB is parsed into type-specific internal models and mapped through an explicit public allowlist:
 
-- Added JSONB activity content mapping.
-- Added Gson validation for THEORY, MULTIPLE_CHOICE and SPEAKING only.
-- Private answers, solutions and hidden test cases are removed from catalog responses.
-- Sprint 1 has no standalone activity submission endpoint.
+- `THEORY` exposes `body`;
+- `MULTIPLE_CHOICE` exposes `question` and ordered `{id,text}` options;
+- `SPEAKING` exposes `referenceText` and nullable `audioUrl`.
+
+Correct answers, option correctness, evaluation criteria, evaluator configuration, solutions, internal prompts, and model instructions are never copied to public DTOs. The OpenAPI generation test verifies that internal models/fields are absent from `/v3/api-docs`.
+
+Existing submission endpoints and evaluation behavior are unchanged and are not part of this read-foundation completion claim.

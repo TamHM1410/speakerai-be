@@ -2,13 +2,18 @@
 
 All request/response models are Java classes. Learning JSON uses Google Gson. Authenticated calls use `Authorization: Bearer <token>`.
 
-## Public catalog
+## Catalog and lesson reads
 
+- `GET /api/v1/domains` — bearer token required by the unchanged security fallback.
+- `GET /api/v1/categories?domainId={domainId}` — bearer token required by the unchanged security fallback.
 - `GET /api/v1/courses`
 - `GET /api/v1/courses/{courseId}`
-- `GET /api/v1/courses/{courseId}/content` — private answer fields are removed.
+- `GET /api/v1/courses/{courseId}/content` — typed public activity content is allowlisted.
+- `GET /api/v1/lessons/{lessonId}` — bearer token required; typed public activity content is allowlisted.
 - `GET /api/v1/roadmaps`
 - `GET /api/v1/roadmaps/{roadmapId}`
+
+Course and roadmap GET routes are anonymous/public. The direct domain/category/lesson routes return HTTP 403 without authentication under the existing security configuration. Multiple-choice correct answers and speaking evaluator/model configuration never appear in generic course/lesson read responses.
 
 ## Learner
 

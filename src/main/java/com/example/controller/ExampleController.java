@@ -1,6 +1,7 @@
 package com.example.controller;
 
 
+import com.example.config.TestProfile;
 import com.example.designPattern.factoryPattern.recruiment.enums.Department;
 import com.example.designPattern.factoryPattern.recruiment.factory.RecruitmentProcess;
 import com.example.designPattern.factoryPattern.recruiment.factory.impl.AgencyImpl;
@@ -19,9 +20,12 @@ public class ExampleController {
     private final ApplicationContext applicationContext;
     private final AgencyImpl agencyImp;
 
-    public ExampleController(ApplicationContext applicationContext, AgencyImpl agencyImpl) {
+    private final TestProfile testProfile;
+
+    public ExampleController(ApplicationContext applicationContext, AgencyImpl agencyImpl, TestProfile testProfile) {
         this.applicationContext = applicationContext;
         this.agencyImp = agencyImpl;
+        this.testProfile = testProfile;
     }
 
     @GetMapping("/example")
@@ -43,15 +47,16 @@ public class ExampleController {
         }
 
         RecruitmentProcess recruitmentAgency = agencyImp.createRecruitmentProcess(department);
-
-
         Map<String, String> map = new HashMap<>();
-
-
         map.put("skill", recruitmentAgency.accessSkills());
         map.put("conductInterview", recruitmentAgency.conductInterview());
 
 
         return map;
+    }
+
+    @GetMapping("/profile")
+    public String profile() {
+        return testProfile.getProfile();
     }
 }

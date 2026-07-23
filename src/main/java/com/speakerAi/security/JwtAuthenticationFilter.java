@@ -63,9 +63,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             String username = jwtService.extractUsernameFromAccessToken(token);
             UUID sessionId = jwtService.extractSessionIdFromAccess(token);
 
-//            if (sessionId == null) {
-//                throw new IllegalAccessError("Not have session");
-//            }
 
             AuthSession authSession = authSessionRepository.findDistinctFirstById(sessionId);
 
